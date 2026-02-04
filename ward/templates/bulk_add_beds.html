@@ -1,0 +1,44 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container mt-5" style="max-width: 500px">
+  <div class="card shadow">
+    <div class="card-header bg-success text-white">
+      <h4 class="mb-0">⚡ Bulk Add Beds</h4>
+      <small class="fw-bold">{{ ward.name }}</small>
+    </div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="alert alert-light border mb-3 text-center text-muted">
+           Beds will be named automatically (e.g., <strong>{{ ward.name|cut:"Ward"|cut:" " }}1</strong>)
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-6">
+            <label class="fw-bold">Start Number</label>
+            {{ form.start_number }}
+          </div>
+          <div class="col-6">
+            <label class="fw-bold">How Many?</label>
+            {{ form.count }}
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="fw-bold">Price per Day ($)</label>
+          {{ form.price_per_day }}
+        </div>
+
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-success fw-bold">
+            Generate Beds
+          </button>
+          <a href="{% url 'ward_detail' ward.id %}" class="btn btn-light border"
+            >Cancel</a
+          >
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

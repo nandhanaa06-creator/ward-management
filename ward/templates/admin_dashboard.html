@@ -1,0 +1,319 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #0056b3, #00a8cc);
+        --glass-white: rgba(255, 255, 255, 0.95);
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        --hover-shadow: 0 15px 40px rgba(0, 56, 179, 0.15);
+    }
+
+    /* 1. Header Section */
+    .admin-header {
+        background: white;
+        padding: 2.5rem;
+        border-radius: 20px;
+        box-shadow: var(--card-shadow);
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(0,0,0,0.02);
+    }
+
+    /* Subtle background graphic */
+    .admin-header::after {
+        content: '';
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(0,168,204,0.05) 0%, rgba(255,255,255,0) 70%);
+        top: -50px;
+        right: -50px;
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    /* 2. Metric Cards (Stats) */
+    .metric-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        height: 100%;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        border: 1px solid #f0f0f0;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .metric-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--hover-shadow);
+        border-color: transparent;
+    }
+
+    .metric-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        flex-shrink: 0;
+    }
+
+    /* Metric Variants */
+    .metric-blue .metric-icon { background: #e3f2fd; color: #0056b3; }
+    .metric-teal .metric-icon { background: #e0f2f1; color: #00897b; }
+    .metric-orange .metric-icon { background: #fff3e0; color: #ef6c00; }
+
+    /* 3. Action Hub (The Control Panel) */
+    .action-hub-card {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        text-align: center;
+        border: 1px dashed #d1d9e6;
+        transition: all 0.3s;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .action-hub-card:hover {
+        background: #f8fbff;
+        border-color: #0056b3;
+        transform: translateY(-3px);
+    }
+
+    .action-hub-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 1.5rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        background: white;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+        color: #333;
+        transition: transform 0.3s;
+    }
+
+    .action-hub-card:hover .action-hub-icon {
+        transform: scale(1.1) rotate(5deg);
+        background: var(--primary-gradient);
+        color: white;
+    }
+
+    /* 4. Ward Registry List */
+    .registry-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: var(--card-shadow);
+        border: none;
+    }
+
+    .registry-header {
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid #f0f0f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(248, 249, 250, 0.5);
+        border-radius: 20px 20px 0 0;
+    }
+
+    .registry-item {
+        padding: 1.25rem 2rem;
+        border-bottom: 1px solid #f8f9fa;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: background 0.2s;
+    }
+
+    .registry-item:hover {
+        background-color: #fcfcfc;
+    }
+    
+    .registry-item:last-child { border-bottom: none; }
+
+    /* Buttons */
+    .btn-gradient {
+        background: var(--primary-gradient);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 30px;
+        font-weight: 600;
+        box-shadow: 0 4px 15px rgba(0, 86, 179, 0.3);
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-gradient:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 86, 179, 0.4);
+        color: white;
+    }
+
+    .btn-subtle {
+        background: #f1f3f5;
+        color: #495057;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        text-decoration: none;
+        transition: all 0.2s;
+        font-weight: 600;
+    }
+    .btn-subtle:hover {
+        background: #e9ecef;
+        color: #212529;
+    }
+
+</style>
+
+<div class="container py-5">
+
+    <div class="admin-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h6 class="text-uppercase text-primary fw-bold ls-1 mb-2">Command Center</h6>
+            <h2 class="fw-bold mb-0 text-dark">Hospital Administration</h2>
+            <p class="text-muted mb-0 mt-1">Manage wards, staff, and system capacity.</p>
+        </div>
+        <div>
+            <a href="{% url 'add_ward' %}" class="btn-gradient">
+                <i class="fa-solid fa-plus me-2"></i> Add New Ward
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="metric-card metric-blue">
+                <div class="metric-icon">
+                    <i class="fa-solid fa-bed"></i>
+                </div>
+                <div>
+                    <h2 class="fw-bold mb-0">{{ total_beds }}</h2>
+                    <span class="text-muted small fw-bold text-uppercase">Total Capacity</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="metric-card metric-teal">
+                <div class="metric-icon">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                    <h2 class="fw-bold mb-0 text-success">{{ available }}</h2>
+                    <span class="text-muted small fw-bold text-uppercase">Beds Available</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="metric-card metric-orange">
+                <div class="metric-icon">
+                    <i class="fa-solid fa-procedures"></i>
+                </div>
+                <div>
+                    <h2 class="fw-bold mb-0 text-warning">{{ occupied }}</h2>
+                    <span class="text-muted small fw-bold text-uppercase">Active Patients</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h6 class="fw-bold text-muted ps-2 mb-4">SYSTEM MANAGEMENT</h6>
+    <div class="row g-4 mb-5">
+        
+        <div class="col-md-6">
+            <a href="{% url 'manage_doctors' %}" class="text-decoration-none">
+                <div class="action-hub-card">
+                    <div class="action-hub-icon">
+                        <i class="fa-solid fa-user-doctor"></i>
+                    </div>
+                    <h4 class="fw-bold text-dark">Medical Staff</h4>
+                    <p class="text-muted mb-0">Add new doctors, update specializations, and manage profiles.</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-6">
+            <a href="{% url 'admin_leaves' %}" class="text-decoration-none">
+                <div class="action-hub-card">
+                    <div class="action-hub-icon">
+                        <i class="fa-solid fa-envelope-open-text"></i>
+                    </div>
+                    <div class="d-flex justify-content-center align-items-center gap-2">
+                        <h4 class="fw-bold text-dark">Leave Requests</h4>
+                    </div>
+                    <p class="text-muted mb-0">Review, approve, or reject time-off applications.</p>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="registry-card">
+        <div class="registry-header">
+            <div class="d-flex align-items-center">
+                <span class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                    <i class="fa-solid fa-building"></i>
+                </span>
+                <div>
+                    <h5 class="fw-bold mb-0">Ward Registry</h5>
+                    <small class="text-muted">Real-time floor utilization</small>
+                </div>
+            </div>
+            <span class="badge bg-light text-dark border px-3 py-2 rounded-pill">{{ wards.count }} Active Units</span>
+        </div>
+
+        <div class="registry-body">
+            {% for ward in wards %}
+            <div class="registry-item">
+                <a href="{% url 'ward_detail' ward.id %}" class="text-decoration-none flex-grow-1">
+                    <div class="d-flex align-items-center">
+                        <div>
+                            <h6 class="fw-bold text-dark mb-1" style="font-size: 1.1rem;">{{ ward.name }}</h6>
+                            <div class="d-flex gap-3 text-muted small">
+                                <span><i class="fa-solid fa-layer-group me-1"></i> Floor {{ ward.floor }}</span>
+                                <span><i class="fa-solid fa-tag me-1"></i> {{ ward.ward_type }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+
+                <div class="d-flex align-items-center gap-4">
+                    <div class="text-end d-none d-sm-block">
+                        <h5 class="fw-bold mb-0">{{ ward.beds.count }}</h5>
+                        <small class="text-muted text-uppercase" style="font-size: 0.65rem; letter-spacing: 1px;">Capacity</small>
+                    </div>
+                    
+                    <a href="{% url 'edit_ward' ward.id %}" class="btn-subtle">
+                        <i class="fa-solid fa-gear me-1"></i> Configure
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-5">
+                <i class="fa-solid fa-hospital fa-3x text-muted opacity-25 mb-3"></i>
+                <h5 class="text-muted">System is empty</h5>
+                <p class="text-muted small">Initialize the system by adding your first ward.</p>
+                <a href="{% url 'add_ward' %}" class="btn btn-outline-primary btn-sm rounded-pill mt-2">Initialize System</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

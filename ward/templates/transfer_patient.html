@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5" style="max-width: 600px;">
+    
+    <div class="card shadow-sm mb-4 border-primary">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">🔀 Transfer Patient</h4>
+        </div>
+        <div class="card-body">
+            <h5 class="card-title">{{ patient.name }}</h5>
+            <p class="text-muted mb-0">
+                Current Location: <strong>{{ booking.bed.ward.name }} - Bed {{ booking.bed.bed_number }}</strong>
+            </p>
+        </div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body p-4">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="alert alert-warning small">
+                    <i class="bi bi-info-circle-fill"></i> 
+                    <strong>Note:</strong> This will close the current bill for {{ booking.bed.ward.name }} and start a new bill for the new ward immediately.
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-bold mb-2">Select Destination Bed</label>
+                    {{ form.new_bed }}
+                    <div class="form-text">Only available beds are shown.</div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="fw-bold mb-2">Reason for Transfer</label>
+                    {{ form.transfer_reason }}
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg fw-bold">Confirm Transfer</button>
+                    <a href="{% url 'profile' %}" class="btn btn-light border">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

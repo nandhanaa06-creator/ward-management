@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5" data-aos="fade-down">
+        <h6 class="text-uppercase fw-bold text-muted custom-spacing">Clinical Excellence</h6>
+        <h1 class="display-4 fw-bold section-title">Centers of Excellence</h1>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+            <div class="anti-gravity-card p-4 text-center h-100">
+                <i class="fa-solid fa-heart-pulse text-danger display-4 mb-3"></i>
+                <h4 class="fw-bold">Cardiology</h4>
+                <p class="text-muted small">Advanced heart care including non-invasive cardiology and interventional
+                    procedures.</p>
+            </div>
+        </div>
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+            <div class="anti-gravity-card p-4 text-center h-100">
+                <i class="fa-solid fa-brain text-primary display-4 mb-3"></i>
+                <h4 class="fw-bold">Neurology</h4>
+                <p class="text-muted small">Comprehensive care for disorders of the brain, spine, and nervous system.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+            <div class="anti-gravity-card p-4 text-center h-100">
+                <i class="fa-solid fa-child-reaching text-warning display-4 mb-3"></i>
+                <h4 class="fw-bold">Pediatrics</h4>
+                <p class="text-muted small">Specialized medical care for infants, children, and adolescents.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

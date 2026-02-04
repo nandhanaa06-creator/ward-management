@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    /* Unique styling for the Doctor's Panel */
+    .doctor-header {
+        background: linear-gradient(135deg, #0056b3, #004494); /* Darker Medical Blue */
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .patient-card {
+        background: white;
+        border-radius: 10px;
+        border-left: 5px solid #0056b3;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        transition: transform 0.2s;
+    }
+    .patient-card:hover { transform: translateY(-3px); }
+    
+    .duty-badge {
+        background: #e3f2fd; 
+        color: #0056b3; 
+        padding: 5px 10px; 
+        border-radius: 10px; 
+        font-size: 0.8rem; 
+        font-weight: bold;
+    }
+</style>
+
+<div class="container mt-4">
+    
+    <div class="doctor-header d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="fw-bold">👨‍⚕️ Doctor's Console</h2>
+            <p class="mb-0 opacity-75">Welcome, {{ doctor.name }}. You have <strong>{{ patients.count }}</strong> active rounds today.</p>
+        </div>
+        
+        <div class="text-end">
+            <div class="fs-5 fw-bold">{{ doctor.specialization }}</div>
+            <div class="small opacity-75 mb-2">Duty Status: Active</div>
+            
+            <a href="{% url 'doctor_leave_apply' %}" class="btn btn-light btn-sm fw-bold text-primary shadow-sm">
+                📅 Apply for Leave
+            </a>
+        </div>
+    </div>
+
+    <h5 class="mb-3 text-muted fw-bold ps-1">MY ROUNDS LIST</h5>
+    
+    <div class="row g-4">
+        {% for booking in patients %}
+        <div class="col-md-6 col-lg-4">
+            <div class="patient-card h-100">
+                <div class="card-body p-4">
+                    
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h5 class="fw-bold text-dark mb-1">{{ booking.patient.name }}</h5>
+                            <span class="badge bg-light text-dark border">
+                                {{ booking.patient.age }} yrs / {{ booking.patient.gender }}
+                            </span>
+                        </div>
+                        <div class="duty-badge">
+                            Active
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3 small bg-light p-2 rounded">
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted fw-bold">WARD:</span>
+                            <span>{{ booking.bed.ward.name }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted fw-bold">BED:</span>
+                            <span class="fw-bold text-primary">{{ booking.bed.bed_number }}</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted fw-bold">SYMPTOMS / NOTES:</small>
+                        <p class="small text-secondary mb-0 fst-italic text-truncate">
+                            "{{ booking.medical_notes|default:'No notes available.' }}"
+                        </p>
+                    </div>
+                    
+                    <hr>
+
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'patient_chart' booking.id %}" class="btn btn-primary btn-sm fw-bold">
+                            📋 Update Medical Charts
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div style="font-size: 3rem;">☕</div>
+            <h4 class="text-muted mt-2">No active patients assigned.</h4>
+            <p class="text-muted">New admissions assigned to you will appear here.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

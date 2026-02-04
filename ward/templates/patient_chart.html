@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4" style="max-width: 900px;">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-0">📋 Medical Chart</h2>
+            <p class="text-muted mb-0">Patient ID: #{{ booking.patient.id }}</p>
+        </div>
+        <a href="{% url 'doctor_dashboard' %}" class="btn btn-light border">
+            &larr; Back to Rounds
+        </a>
+    </div>
+
+    <div class="row g-4">
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body text-center pt-4">
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px; font-size: 2rem;">
+                        👤
+                    </div>
+                    <h4 class="fw-bold mb-1">{{ booking.patient.name }}</h4>
+                    <p class="text-muted">{{ booking.patient.age }} Years &bull; {{ booking.patient.gender }}</p>
+                    <hr>
+                    <div class="text-start">
+                        <small class="text-muted fw-bold">CONTACT</small>
+                        <p class="mb-3">{{ booking.patient.contact_number }}</p>
+                        
+                        <small class="text-muted fw-bold">ADMISSION DATE</small>
+                        <p class="mb-3">{{ booking.admission_date|date:"d M Y, h:i A" }}</p>
+
+                        <small class="text-muted fw-bold">CURRENT LOCATION</small>
+                        <p class="mb-0 text-primary fw-bold">{{ booking.bed.ward.name }} - Bed {{ booking.bed.bed_number }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" name="discharge_patient" value="true" class="btn btn-outline-danger w-100 py-3 fw-bold border-2" onclick="return confirm('Are you sure the patient is ready for discharge? This will generate the final bill.')">
+                    🏥 Mark as Discharged
+                </button>
+            </form>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow-lg border-0 h-100">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="mb-0 fw-bold text-primary">📝 Clinical Notes & Observations</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="small text-muted fw-bold mb-2">UPDATE PROGRESS NOTES</label>
+                            <textarea name="medical_notes" class="form-control bg-light" rows="12" placeholder="Type clinical observations here...">{{ booking.medical_notes }}</textarea>
+                            <div class="form-text">
+                                These notes will be visible in the patient's history.
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary px-5 fw-bold shadow-sm">
+                                💾 Save Updates
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

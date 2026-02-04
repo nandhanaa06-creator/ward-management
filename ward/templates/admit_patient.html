@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    
+    <form method="POST" id="bookingForm">
+    {% csrf_token %}
+
+    <div class="row">
+        
+        <div class="col-md-7">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white border-bottom-0 pt-4">
+                    <h4 class="mb-0 text-primary">1. Patient Information</h4>
+                    <p class="text-muted small">Who is this bed for?</p>
+                </div>
+                <div class="card-body">
+                        
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label class="fw-bold text-muted small">Full Name</label>
+                                {{ form.name }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="fw-bold text-muted small">Age</label>
+                                {{ form.age }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="fw-bold text-muted small">Gender</label>
+                                {{ form.gender }}
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label class="fw-bold text-muted small">Emergency Contact</label>
+                                {{ form.contact_number }}
+                            </div>
+
+                            <div class="col-md-12 mt-4">
+                                <h5 class="text-primary border-bottom pb-2">Medical Details</h5>
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label class="fw-bold text-muted small">Consulting Doctor</label>
+                                {{ booking_form.doctor }} 
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label class="fw-bold text-muted small">Medical Notes / Symptoms</label>
+                                {{ booking_form.medical_notes }}
+                            </div>
+                            </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card shadow-lg border-0 bg-light">
+                <div class="card-header bg-success text-white py-3">
+                    <h4 class="mb-0">2. Secure Payment</h4>
+                    <p class="mb-0 small opacity-75">Booking Deposit: $50.00</p>
+                </div>
+                <div class="card-body p-4">
+                    
+                    <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="pills-card-tab" data-bs-toggle="pill" data-bs-target="#pills-card" type="button" role="tab">Credit/Debit Card</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="pills-upi-tab" data-bs-toggle="pill" data-bs-target="#pills-upi" type="button" role="tab">UPI / QR</button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="pills-tabContent">
+                        
+                        <div class="tab-pane fade show active" id="pills-card" role="tabpanel">
+                            <div class="mb-3">
+                                <label class="fw-bold small">Card Number</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white">💳</span>
+                                    <input type="text" name="card_number" class="form-control" placeholder="0000 0000 0000 0000" id="cardInput">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <label class="fw-bold small">Expiry</label>
+                                    <input type="text" name="expiry_date" class="form-control" placeholder="MM/YY" id="expiryInput">
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <label class="fw-bold small">CVV</label>
+                                    <input type="password" name="cvv" class="form-control" placeholder="123" id="cvvInput">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="pills-upi" role="tabpanel">
+                            <div class="text-center mb-3">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=upi://pay?pa=hospital@bank&pn=CityHospital" class="img-thumbnail" alt="Scan to Pay">
+                                <p class="small text-muted mt-2">Scan with GPay, PhonePe, or Paytm</p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="fw-bold small">Or enter UPI ID</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white">@</span>
+                                    {{ form.upi_id }}
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="text-muted">Booking Fee</span>
+                        <span class="fw-bold text-success">FREE</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100 btn-lg shadow-sm" onclick="validatePayment()">
+                        Pay & Confirm Booking
+                    </button>
+                    
+                </div>
+            </div>
+        </div>
+
+    </div>
+    </form> </div>
+
+<script>
+    // This script ensures that if you are on the 'Card' tab, card fields are required.
+    // If you are on the 'UPI' tab, card fields are NOT required.
+    const cardTab = document.getElementById('pills-card-tab');
+    const upiTab = document.getElementById('pills-upi-tab');
+    const cardInput = document.getElementById('cardInput');
+    const cvvInput = document.getElementById('cvvInput');
+
+    cardTab.addEventListener('click', () => {
+        cardInput.required = true;
+        cvvInput.required = true;
+    });
+
+    upiTab.addEventListener('click', () => {
+        cardInput.required = false;
+        cvvInput.required = false;
+    });
+</script>
+{% endblock %}

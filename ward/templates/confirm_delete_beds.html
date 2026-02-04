@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5" style="max-width: 500px;">
+    <div class="card shadow border-danger">
+        <div class="card-header bg-danger text-white">
+            <h4 class="mb-0">⚠️ Delete All Beds?</h4>
+        </div>
+        <div class="card-body text-center">
+            <p class="lead">Are you sure you want to delete <strong>ALL</strong> beds in {{ ward.name }}?</p>
+            <p class="text-muted small">This action cannot be undone. All current bed records will be removed.</p>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-danger fw-bold">Yes, Delete All</button>
+                    <a href="{% url 'ward_detail' ward.id %}" class="btn btn-light border">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

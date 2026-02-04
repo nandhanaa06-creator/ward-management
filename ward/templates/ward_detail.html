@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    :root {
+        --primary-blue: #0056b3;
+        --teal-accent: #00a8cc;
+        --soft-bg: #f8f9fa;
+        --text-dark: #2c3e50;
+        --card-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+    /* 1. Page Header */
+    .ward-header-card {
+        background: white;
+        padding: 25px 30px;
+        border-radius: 15px;
+        box-shadow: var(--card-shadow);
+        margin-bottom: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-left: 5px solid var(--primary-blue);
+    }
+
+    .back-link {
+        color: #6c757d;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-bottom: 5px;
+        transition: color 0.2s;
+    }
+    
+    .back-link:hover { color: var(--primary-blue); }
+
+    .ward-title { font-weight: 800; color: var(--text-dark); margin: 0; }
+    
+    .ward-badge {
+        background-color: #e3f2fd;
+        color: var(--primary-blue);
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        vertical-align: middle;
+        margin-left: 10px;
+    }
+
+    /* 2. Bed Cards */
+    .bed-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: var(--card-shadow);
+        height: 100%;
+        transition: all 0.2s ease;
+        position: relative;
+        overflow: hidden;
+        border-top: 4px solid #ccc; 
+    }
+
+    .bed-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+
+    /* Available State */
+    .bed-available { border-top-color: #28a745; }
+    .bed-available .bed-icon { color: #28a745; background: #e8f5e9; }
+    
+    /* Occupied State */
+    .bed-occupied { border-top-color: #dc3545; background-color: #fff; } 
+    .bed-occupied .bed-icon { color: #dc3545; background: #fde8e8; }
+    
+    .card-body { padding: 20px; text-align: center; }
+
+    /* Bed Header */
+    .bed-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 15px;
+    }
+
+    .bed-number { font-size: 1.2rem; font-weight: 700; color: var(--text-dark); }
+    .bed-price { font-size: 0.85rem; color: #6c757d; font-weight: 500; }
+
+    .btn-edit-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #f1f3f5;
+        color: #6c757d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: all 0.2s;
+        font-size: 0.8rem;
+    }
+    .btn-edit-icon:hover { background: var(--primary-blue); color: white; }
+
+    .bed-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        margin: 0 auto 15px auto;
+    }
+
+    .btn-action { width: 100%; border-radius: 6px; font-weight: 600; padding: 8px; }
+    
+    .btn-discharge {
+        border: 1px solid #dc3545;
+        color: #dc3545;
+        background: white;
+        font-size: 0.8rem;
+        margin-top: 8px;
+    }
+    .btn-discharge:hover { background: #dc3545; color: white; }
+
+    .btn-view-patient {
+        background-color: white;
+        color: var(--text-dark);
+        border: 1px solid #dee2e6;
+        transition: all 0.2s;
+    }
+    .btn-view-patient:hover {
+        background-color: var(--primary-blue);
+        color: white;
+        border-color: var(--primary-blue);
+    }
+
+    .btn-add-bed {
+        background-color: var(--teal-accent);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 30px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.2s;
+    }
+    .btn-add-bed:hover { background-color: #008cba; color: white; }
+    
+    /* Checkbox Styling */
+    .bed-checkbox {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        z-index: 10;
+        accent-color: #ffc107; /* Matches the Reserve Button */
+    }
+
+</style>
+
+<form method="post" action="{% url 'bulk_reserve' %}">
+    {% csrf_token %}
+
+    <div class="ward-header-card">
+        <div>
+            <a href="{% if user.is_superuser %}{% url 'admin_dashboard' %}{% else %}{% url 'home' %}{% endif %}" class="back-link">
+                &larr; Back to Dashboard
+            </a>
+            <div class="d-flex align-items-center mt-1">
+                <h2 class="ward-title">{{ ward.name }}</h2>
+                <span class="ward-badge">{{ ward.ward_type }}</span>
+            </div>
+            <p class="text-muted mb-0 mt-1 small">Manage beds and patient allocation for this ward.</p>
+        </div>
+
+        <div class="d-flex gap-2 align-items-center">
+            
+            <button type="submit" class="btn btn-warning fw-bold text-dark rounded-pill shadow-sm" style="white-space: nowrap;">
+                🔒 Reserve Selected
+            </button>
+
+            {% if user.is_superuser %}
+                <div style="border-left: 2px solid #e9ecef; height: 30px; margin: 0 5px;"></div>
+                
+                <a href="{% url 'bulk_add_beds' ward.id %}" class="btn btn-success rounded-pill fw-bold" style="white-space: nowrap;">⚡ Bulk Add</a>
+                <a href="{% url 'add_bed' ward.id %}" class="btn-add-bed" style="white-space: nowrap;">+ Single</a>
+                
+                <a href="{% url 'delete_all_beds' ward.id %}" class="btn btn-outline-danger rounded-pill" title="Reset Ward Beds">
+                    🗑️
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for bed in beds %}
+        <div class="col-6 col-md-4 col-lg-3">
+            
+            <div class="bed-card {% if bed.status == 'Available' %}bed-available{% else %}bed-occupied{% endif %}">
+                
+                <div class="card-body">
+                    
+                    {% if bed.status == 'Available' %}
+                        <input type="checkbox" name="selected_beds" value="{{ bed.id }}" class="bed-checkbox" title="Select to Reserve">
+                    {% endif %}
+
+                    <div class="bed-header">
+                        <div class="text-start">
+                            <div class="bed-number">{{ bed.bed_number }}</div>
+                            <div class="bed-price">${{ bed.price_per_day }}<span class="small text-muted">/day</span></div>
+                        </div>
+                        
+                        {% if user.is_superuser %}
+                            <a href="{% url 'edit_bed' bed.id %}" class="btn-edit-icon" title="Edit Bed Details">✎</a>
+                        {% endif %}
+                    </div>
+
+                    <div class="bed-icon">
+                        {% if bed.status == 'Available' %}
+                            🛏️
+                        {% else %}
+                            👤
+                        {% endif %}
+                    </div>
+
+                    {% if bed.status == 'Available' %}
+                        <a href="{% url 'admit_patient' bed.id %}" class="btn btn-primary btn-action">
+                            {% if user.is_superuser %}Admit Patient{% else %}Book Bed{% endif %}
+                        </a>
+
+                    {% else %}
+                        {% if user.is_superuser %}
+                            <a href="{% url 'bed_detail' bed.id %}" class="btn btn-view-patient btn-action">
+                                👤 View Patient
+                            </a>
+                            
+                            <a href="{% url 'discharge_patient' bed.id %}" class="btn btn-discharge btn-action">
+                                Discharge
+                            </a>
+                        {% else %}
+                            <button class="btn btn-light text-muted btn-action" disabled style="cursor: not-allowed; border: 1px solid #eee;">
+                                🔒 Occupied
+                            </button>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <h4 class="text-muted">No beds available in this ward.</h4>
+        </div>
+        {% endfor %}
+    </div>
+
+</form> {% endblock %}

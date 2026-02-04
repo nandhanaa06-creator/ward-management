@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Bed to {{ ward.name }}</title>
+    <style>
+        /* Same styles as above */
+        body { font-family: sans-serif; padding: 40px; background-color: #f4f7f6; }
+        .form-container { max-width: 500px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        h2 { margin-top: 0; color: #2c3e50; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background-color: #3498db; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+        button:hover { background-color: #2980b9; }
+        .cancel-link { display: block; text-align: center; margin-top: 15px; color: #7f8c8d; text-decoration: none;}
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>Add Bed</h2>
+        <p>Adding to: <strong>{{ ward.name }}</strong></p>
+        <form method="POST">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label>{{ field.label }}</label>
+                {{ field }}
+            </div>
+            {% endfor %}
+            <button type="submit">Add Bed</button>
+        </form>
+        <a href="{% url 'ward_detail' ward.id %}" class="cancel-link">Cancel</a>
+    </div>
+</body>
+</html>

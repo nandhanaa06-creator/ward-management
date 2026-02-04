@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+    <div class="row g-0 anti-gravity-card overflow-hidden" data-aos="fade-up">
+        <div class="col-lg-5 p-5 text-white d-flex flex-column justify-content-center"
+            style="background: linear-gradient(135deg, var(--primary-deep-blue), #003366);">
+            <h3 class="fw-bold mb-4">Get in Touch</h3>
+            <p class="mb-5 opacity-75">We are here to help you. Reach out to us for appointments or emergency services.
+            </p>
+
+            <div class="d-flex align-items-center mb-4">
+                <div class="icon-circle bg-white bg-opacity-25 rounded-circle p-3 me-3 d-flex align-items-center justify-content-center"
+                    style="width: 50px; height: 50px;">
+                    <i class="fa-solid fa-location-dot fs-5 text-white"></i>
+                </div>
+                <div>
+                    <h6 class="mb-0 fw-bold">Address</h6>
+                    <small class="opacity-75">123 Health Avenue, Kochi, Kerala</small>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center mb-4">
+                <div class="icon-circle bg-white bg-opacity-25 rounded-circle p-3 me-3 d-flex align-items-center justify-content-center"
+                    style="width: 50px; height: 50px;">
+                    <i class="fa-solid fa-phone fs-5 text-white"></i>
+                </div>
+                <div>
+                    <h6 class="mb-0 fw-bold">Phone</h6>
+                    <small class="opacity-75">+91 98765 43210</small>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center">
+                <div class="icon-circle bg-white bg-opacity-25 rounded-circle p-3 me-3 d-flex align-items-center justify-content-center"
+                    style="width: 50px; height: 50px;">
+                    <i class="fa-solid fa-envelope fs-5 text-white"></i>
+                </div>
+                <div>
+                    <h6 class="mb-0 fw-bold">Email</h6>
+                    <small class="opacity-75">helpdesk@cityhospital.com</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7 bg-white p-5">
+            <h4 class="fw-bold mb-2 section-title">Send a Message</h4>
+            <p class="text-muted mb-4 small">We'll get back to you within 24 hours.</p>
+            <form>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-muted">Your Name</label>
+                        <input type="text" class="form-control bg-light border-0 py-3" placeholder="John Doe">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-muted">Your Email</label>
+                        <input type="email" class="form-control bg-light border-0 py-3" placeholder="john@example.com">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-bold text-muted">Message</label>
+                        <textarea class="form-control bg-light border-0 py-3" rows="4"
+                            placeholder="How can we help?"></textarea>
+                    </div>
+                    <div class="col-12 mt-4">
+                        <button type="button" class="btn btn-primary w-100 py-3 fw-bold rounded-pill shadow-sm"
+                            style="background: var(--primary-deep-blue); border: none;">Send Message</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

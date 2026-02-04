@@ -1,0 +1,267 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    :root {
+        --primary-blue: #0056b3;
+        --teal-accent: #00a8cc;
+        --text-dark: #2c3e50;
+        --soft-bg: #f8f9fa;
+        --card-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+
+    /* 1. Profile Sidebar Card */
+    .profile-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: var(--card-shadow);
+        padding: 40px 20px;
+        text-align: center;
+        border-top: 5px solid var(--primary-blue);
+    }
+
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+        color: var(--primary-blue);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin: 0 auto 20px auto;
+        border: 4px solid white;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .profile-card h3 { font-weight: 700; color: var(--text-dark); margin-bottom: 5px; }
+    .profile-card .email { color: #6c757d; font-size: 0.95rem; margin-bottom: 20px; }
+    
+    .profile-meta {
+        background-color: var(--soft-bg);
+        border-radius: 10px;
+        padding: 10px;
+        font-size: 0.85rem;
+        color: #6c757d;
+        margin-bottom: 20px;
+    }
+
+    /* 2. Booking History Cards */
+    .booking-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: var(--card-shadow);
+        margin-bottom: 20px;
+        overflow: hidden;
+        border-left: 5px solid transparent; /* Set dynamically */
+        transition: transform 0.2s;
+    }
+
+    .booking-card:hover { transform: translateY(-3px); }
+
+    /* Active Booking Style */
+    .booking-active { border-left-color: #28a745; }
+    .booking-active .status-badge { background-color: #e8f5e9; color: #2e7d32; }
+
+    /* Discharged Booking Style */
+    .booking-past { border-left-color: #6c757d; }
+    .booking-past .card-body { opacity: 0.9; }
+    .booking-past .status-badge { background-color: #f1f3f5; color: #6c757d; }
+
+    .booking-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #f1f1f1;
+    }
+
+    .patient-name { font-size: 1.1rem; font-weight: 700; color: var(--text-dark); }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        font-size: 0.9rem;
+    }
+
+    .info-label { display: block; color: #adb5bd; font-size: 0.75rem; text-transform: uppercase; font-weight: 600; }
+    .info-value { display: block; color: var(--text-dark); font-weight: 500; }
+
+    .status-badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .btn-bill {
+        border: 1px dashed #ced4da;
+        color: var(--text-dark);
+        background: #f8f9fa;
+        font-size: 0.85rem;
+        width: 100%;
+        display: block;
+        text-align: center;
+        padding: 8px;
+        border-radius: 6px;
+        margin-top: 15px;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .btn-bill:hover {
+        background: white;
+        border-color: var(--primary-blue);
+        color: var(--primary-blue);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+</style>
+
+<div class="container py-5">
+    <div class="row">
+        
+        <div class="col-lg-4 mb-5">
+            <div class="profile-card">
+                <div class="profile-avatar">
+                    {{ user.username|first|upper }}
+                </div>
+                
+                <h3>{{ user.username }}</h3>
+                <p class="email">{{ user.email }}</p>
+
+                <div class="profile-meta">
+                    📅 Member since {{ user.date_joined|date:"F Y" }}
+                </div>
+
+                <a href="{% url 'edit_profile' %}" class="btn btn-outline-primary w-100 rounded-pill">
+                    ✏️ Edit Profile Settings
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold text-dark m-0">My Booking History</h4>
+                <a href="{% url 'home' %}" class="btn btn-sm btn-primary rounded-pill px-3">+ New Booking</a>
+            </div>
+
+            {% for booking in bookings %}
+
+            <div class="card booking-card {% if booking.patient.name == 'Reserved (Pending Details)' %}border-warning{% elif booking.is_active %}booking-active{% else %}booking-past{% endif %}">
+                <div class="card-body p-4">
+                    
+                    <div class="booking-header">
+                        <div>
+                            <span class="info-label">Patient Name</span>
+                            <span class="patient-name">
+                                {% if booking.patient.name == 'Reserved (Pending Details)' %}
+                                    <span class="text-muted fst-italic">Pending...</span>
+                                {% else %}
+                                    {{ booking.patient.name }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        
+                        {% if booking.patient.name == 'Reserved (Pending Details)' %}
+                            <span class="badge bg-warning text-dark shadow-sm">⚠️ Action Required</span>
+                        {% elif booking.is_active %}
+                            <span class="status-badge">🟢 Active Admitted</span>
+                        {% else %}
+                            <span class="status-badge">⚪ Discharged</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="info-grid">
+                                <div>
+                                    <span class="info-label">Ward Location</span>
+                                    <span class="info-value">
+                                        {{ booking.bed.ward.name }} <span class="text-muted">&bull; Bed {{ booking.bed.bed_number }}</span>
+                                    </span>
+                                </div>
+                                <div>
+                                    <span class="info-label">Daily Rate</span>
+                                    <span class="info-value">${{ booking.bed.price_per_day }} / day</span>
+                                </div>
+                                <div>
+                                    <span class="info-label">Admission Date</span>
+                                    <span class="info-value">{{ booking.admission_date|date:"d M Y" }}</span>
+                                </div>
+                                <div>
+                                    <span class="info-label">Discharge Date</span>
+                                    <span class="info-value">
+                                        {% if booking.patient.name == 'Reserved (Pending Details)' %}
+                                            <span class="text-muted">--</span>
+                                        {% elif booking.discharge_date %}
+                                            {{ booking.discharge_date|date:"d M Y" }}
+                                        {% else %}
+                                            <span class="text-success">Ongoing</span>
+                                        {% endif %}
+                                    </span>
+                                </div>
+                                
+                                <div>
+                                    <span class="info-label">Consulting Doctor</span>
+                                    <span class="info-value text-primary fw-bold">
+                                        {% if booking.doctor %}
+                                            👨‍⚕️ {{ booking.doctor.name }}
+                                        {% else %}
+                                            <span class="text-muted">Not Assigned</span>
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 d-flex align-items-end justify-content-end">
+                            
+                            {% if booking.patient.name == 'Reserved (Pending Details)' %}
+                                <a href="{% url 'complete_booking' booking.id %}" class="btn btn-warning fw-bold shadow-sm w-100">
+                                    ✍️ Fill Patient Details
+                                </a>
+
+                            {% elif not booking.is_active %}
+                                <a href="{% url 'bill_receipt' booking.id %}" class="btn-bill">
+                                    📄 Download Bill
+                                </a>
+
+                            {% else %}
+                                <div class="d-grid gap-2 w-100">
+                                    <a href="{% url 'transfer_patient' booking.id %}" class="btn btn-outline-primary shadow-sm btn-sm fw-bold">
+                                        🔀 Transfer Bed
+                                    </a>
+                                    <div class="text-end">
+                                        <small class="text-muted fst-italic" style="font-size: 0.8rem;">Bill generated upon discharge</small>
+                                    </div>
+                                </div>
+                            {% endif %}
+                            
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            {% empty %}
+            <div class="text-center py-5 bg-white rounded-3 shadow-sm">
+                <div style="font-size: 3rem; margin-bottom: 15px;">📭</div>
+                <h5 class="text-muted">No booking history found.</h5>
+                <p class="text-secondary small">Admit a patient to see details here.</p>
+                <a href="{% url 'home' %}" class="btn btn-primary mt-2">Find a Ward</a>
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

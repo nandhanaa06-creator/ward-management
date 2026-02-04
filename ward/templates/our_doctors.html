@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<!-- AOS CSS -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<!-- Google Fonts: Poppins provided in base.html already, but ensuring Inter if preferred, sticking to Poppins as per prompt 'like Poppins' and base already has it. -->
+
+<style>
+    /* Page Background */
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+    }
+
+    /* Typography Overrides */
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        font-family: 'Poppins', sans-serif;
+        color: #004687;
+        /* Deep Royal Blue */
+    }
+
+    .text-slate {
+        color: #6c757d;
+        /* Soft Slate Grey */
+    }
+
+    /* Anti-Gravity Card */
+    .doctor-card {
+        background: white;
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        /* Soft diffuse shadow */
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        overflow: hidden;
+        height: 100%;
+        position: relative;
+        z-index: 1;
+    }
+
+    .doctor-card:hover {
+        transform: translateY(-10px);
+        /* Hover Physics */
+        box-shadow: 0 20px 40px rgba(0, 70, 135, 0.15);
+        /* Deeper shadow on hover */
+        z-index: 2;
+    }
+
+    /* Image Styling */
+    .doctor-img-wrapper {
+        height: 350px;
+        /* Approx 70% of card height relative to content */
+        overflow: hidden;
+        position: relative;
+    }
+
+    .doctor-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top;
+        transition: transform 0.5s ease;
+    }
+
+    .doctor-card:hover .doctor-img {
+        transform: scale(1.05);
+        /* Subtle zoom on hover */
+    }
+
+    /* Ghost Button */
+    .btn-ghost {
+        background: transparent;
+        border: 2px solid #004687;
+        color: #004687;
+        border-radius: 50px;
+        padding: 0.5rem 1.5rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-ghost:hover {
+        background: #004687;
+        color: white;
+        box-shadow: 0 5px 15px rgba(0, 70, 135, 0.3);
+    }
+
+    .section-title {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 3rem;
+    }
+
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 3px;
+        background: #004687;
+        border-radius: 3px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5" data-aos="fade-down" data-aos-duration="1000">
+        <h6 class="text-uppercase fw-bold text-muted custom-spacing">World-Class Care</h6>
+        <h1 class="display-4 fw-bold section-title">Meet Our Specialists</h1>
+        <p class="lead text-slate mx-auto" style="max-width: 700px;">
+            Expertise you can trust. Technology you can rely on.
+        </p>
+    </div>
+
+    <div class="row g-5">
+        {% for doctor in doctors %}
+        <!-- Staggered delay loop calculation: 100, 200, 300... -->
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:1 }}00"
+            data-aos-duration="1000">
+            <div class="doctor-card d-flex flex-column">
+                <div class="doctor-img-wrapper">
+                    {% if doctor.profile_pic %}
+                    <img src="{{ doctor.profile_pic.url }}" alt="{{ doctor.name }}" class="doctor-img">
+                    {% else %}
+                    <!-- Professional Placeholder -->
+                    <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light text-muted">
+                        <div class="text-center">
+                            <i class="fa-solid fa-user-doctor fa-5x mb-3 text-secondary opacity-50"></i>
+                            <p class="m-0 small text-uppercase fw-bold">No Image Available</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="card-body text-center p-4 d-flex flex-column flex-grow-1">
+                    <h4 class="fw-bold mb-1">{{ doctor.name }}</h4>
+                    <p class="text-primary text-uppercase fw-bold small mb-3">{{ doctor.specialization }}</p>
+
+                    <div class="mb-4 text-slate small">
+                        {% if doctor.qualification %}
+                        <p class="mb-1">{{ doctor.qualification }}</p>
+                        {% endif %}
+                        <p class="mb-0"><i class="fa-solid fa-phone me-2 opacity-50"></i> {{ doctor.phone }}</p>
+                    </div>
+
+                    <div class="mt-auto">
+                        <a href="#" class="btn btn-ghost">Book Appointment</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <h3 class="text-muted">No specialists found.</h3>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- AOS JS -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        AOS.init({
+            once: true, // Animation happens only once - while scrolling down
+            offset: 100, // Offset (in px) from the original trigger point
+        });
+    });
+</script>
+{% endblock %}

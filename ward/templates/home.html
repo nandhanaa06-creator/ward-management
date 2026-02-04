@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    /* 1. Hero Section */
+    .hospital-hero {
+        background: radial-gradient(circle at top right, #0056b3, #004687);
+        color: white;
+        padding: 160px 0 160px;
+        /* Taller Hero */
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Decorative Background Circle */
+    .hospital-hero::after {
+        content: '';
+        position: absolute;
+        width: 800px;
+        height: 800px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 50%;
+        top: -200px;
+        right: -200px;
+        z-index: 1;
+    }
+
+    /* 2. Floating Search Card */
+    .search-container {
+        margin-top: -100px;
+        /* Strong overlap */
+        position: relative;
+        z-index: 10;
+    }
+
+    .search-card {
+        padding: 40px;
+        /* Using global .anti-gravity-card class in HTML */
+    }
+
+    /* 3. Quick Actions */
+    .action-strip {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin-bottom: 60px;
+        flex-wrap: wrap;
+    }
+
+    .action-box {
+        background: white;
+        padding: 30px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+        color: var(--text-dark);
+        min-width: 260px;
+        border: none;
+        /* Using global .anti-gravity-card styling via mixin/class notion */
+        box-shadow: var(--shadow-soft);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .action-box:hover {
+        transform: translateY(-10px);
+        box-shadow: var(--shadow-hover);
+        color: var(--primary-deep-blue);
+    }
+
+    .action-icon {
+        font-size: 2.2rem;
+        color: var(--teal-accent);
+        margin-right: 20px;
+        transition: transform 0.3s ease;
+    }
+
+    .action-box:hover .action-icon {
+        transform: scale(1.1) rotate(5deg);
+    }
+
+    /* 4. Ward Cards */
+    .ward-card {
+        /* Resetting local styles to use global .anti-gravity-card */
+        height: 100%;
+        padding: 1.5rem;
+        border-top: 5px solid var(--teal-accent);
+        /* Keep the accent */
+    }
+
+    .bed-item {
+        border: 1px solid #eef2f6;
+        background: #f8f9fa;
+        border-radius: 10px;
+        text-align: center;
+        padding: 12px;
+        text-decoration: none;
+        color: #6c757d;
+        display: block;
+        transition: all 0.3s ease;
+    }
+
+    .bed-item.available {
+        background: #e6fcf5;
+        border-color: #20c997;
+        color: #0ca678;
+    }
+
+    .bed-item.available:hover {
+        background: #20c997;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(32, 201, 151, 0.2);
+    }
+
+    .bed-item.occupied {
+        background: #f1f3f5;
+        color: #adb5bd;
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+</style>
+
+<div class="hospital-hero text-center">
+    <div class="container position-relative" style="z-index: 2;">
+        <span class="badge bg-white text-primary px-3 py-2 rounded-pill mb-3 fw-bold shadow-sm" data-aos="fade-down"
+            data-aos-delay="0">🏥 #1 Hospital in Kerala</span>
+        <h1 class="display-3 fw-bold mb-3" data-aos="fade-down" data-aos-delay="100">Healing Hands, Caring Hearts</h1>
+        <p class="lead opacity-90 mb-0" style="max-width: 600px; margin: 0 auto;" data-aos="fade-down"
+            data-aos-delay="200">
+            Experience world-class healthcare with our advanced facilities and expert medical professionals.
+        </p>
+    </div>
+</div>
+
+<div class="container">
+
+    <div class="search-container" data-aos="fade-up" data-aos-delay="400">
+        <div class="search-card anti-gravity-card">
+            <form method="get" class="row g-3">
+                <div class="col-md-5">
+                    <label class="form-label fw-bold small text-muted">SEARCH WARDS</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i
+                                class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                        <input type="text" name="q" class="form-control bg-light border-start-0"
+                            placeholder="e.g. ICU, General Ward..." value="{{ search_query|default:'' }}">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold small text-muted">FILTER BY TYPE</label>
+                    <select name="type" class="form-select bg-light">
+                        <option value="All">All Ward Types</option>
+                        {% for type in ward_types %}
+                        <option value="{{ type }}" {% if selected_type == type %}selected{% endif %}>{{ type }}</option>                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100 fw-bold py-2">
+                        Find Beds <i class="fa-solid fa-arrow-right ms-2"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="action-strip mt-5">
+        <a href="{% url 'our_doctors' %}" class="action-box">
+            <i class="fa-solid fa-user-doctor action-icon"></i>
+            <div>
+                <h6 class="fw-bold mb-0">Find a Doctor</h6>
+                <small class="text-muted">Specialized Experts</small>
+            </div>
+        </a>
+        <a href="{% url 'contact_us' %}" class="action-box">
+            <i class="fa-regular fa-calendar-check action-icon"></i>
+            <div>
+                <h6 class="fw-bold mb-0">Book Appointment</h6>
+                <small class="text-muted">Skip the Queue</small>
+            </div>
+        </a>
+        <a href="{% url 'our_departments' %}" class="action-box">
+            <i class="fa-solid fa-flask action-icon"></i>
+            <div>
+                <h6 class="fw-bold mb-0">Departments</h6>
+                <small class="text-muted">Clinical Excellence</small>
+            </div>
+        </a>
+    </div>
+
+    <div class="py-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold text-dark">🏥 Live Bed Status</h3>
+            <span class="text-muted small"><i class="fa-solid fa-circle text-success me-1"></i> Real-time updates</span>
+        </div>
+
+        <div class="row g-4">
+            {% for ward in wards %}
+            <div class="col-lg-6" data-aos="fade-up" data-aos-delay="{{ forloop.counter }}00">
+                <div class="ward-card anti-gravity-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-0">{{ ward.name }}</h5>
+                            <small class="text-muted">Floor {{ ward.floor }}</small>
+                        </div>
+                        <span class="badge bg-light text-primary border">{{ ward.ward_type }}</span>
+                    </div>
+
+                    <div style="max-height: 200px; overflow-y: auto; padding-right: 5px;">
+                        <div class="row g-2">
+                            {% for bed in ward.sorted_beds %}
+                            {% if not search_query or search_query|lower in ward.name|lower %}
+                            <div class="col-3">
+                                {% if bed.status == 'Available' %}
+                                <a href="{% url 'admit_patient' bed.id %}" class="bed-item available">
+                                    <i class="fa-solid fa-bed fs-5 mb-1"></i>
+                                    <div class="small fw-bold">{{ bed.bed_number }}</div>
+                                </a>
+                                {% else %}
+                                <div class="bed-item occupied">
+                                    <i class="fa-solid fa-bed-pulse fs-5 mb-1"></i>
+                                    <div class="small fw-bold">{{ bed.bed_number }}</div>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                            {% empty %}
+                            <div class="col-12 text-center text-muted py-4">No beds configured.</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <h4>No wards found.</h4>
+                <a href="{% url 'home' %}" class="btn btn-outline-primary mt-2">Clear Search</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>City Hospital | Advanced Care</title>
+
+  <!-- AOS CSS -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  {% block extra_css %}{% endblock %}
+
+  <style>
+    :root {
+      /* Premium Colors */
+      --primary-deep-blue: #004687;
+      --primary-blue-hover: #003366;
+      --teal-accent: #00a8cc;
+      --soft-slate: #6c757d;
+      --light-bg: #f8f9fa;
+      --text-dark: #2c3e50;
+
+      /* Shadows */
+      --shadow-soft: 0 10px 40px rgba(0, 70, 135, 0.1);
+      --shadow-hover: 0 20px 50px rgba(0, 70, 135, 0.2);
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f5f7fa;
+      color: var(--text-dark);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* --- Glassmorphic Navbar --- */
+    .navbar {
+      background: rgba(0, 70, 135, 0.85);
+      /* Deep Blue Semi-Transparent */
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 1rem 0;
+      box-shadow: 0 4px 20px rgba(0, 40, 80, 0.15);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+    }
+
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 1.6rem;
+      letter-spacing: 0.5px;
+      color: white !important;
+    }
+
+    .nav-link {
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.85) !important;
+      margin: 0 8px;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: 0;
+      left: 50%;
+      background-color: var(--teal-accent);
+      transition: all 0.3s ease;
+      transform: translateX(-50%);
+    }
+
+    .nav-link:hover::after,
+    .nav-link.active::after {
+      width: 100%;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: white !important;
+      transform: translateY(-2px);
+    }
+
+    .btn-login {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white !important;
+      border-radius: 50px;
+      padding: 8px 25px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .btn-login:hover {
+      background: white;
+      color: var(--primary-deep-blue) !important;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      border-color: white;
+      transform: translateY(-2px);
+    }
+
+    /* --- Footer --- */
+    footer {
+      margin-top: auto;
+      background: #0f172a;
+      /* Darker Slate/Blue */
+      color: #cbd5e1;
+      padding: 60px 0 30px;
+    }
+
+    footer h5 {
+      color: white;
+      font-weight: 700;
+      margin-bottom: 25px;
+      letter-spacing: 0.5px;
+    }
+
+    footer a {
+      color: #cbd5e1;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    footer a:hover {
+      color: var(--teal-accent);
+      padding-left: 5px;
+    }
+
+    /* --- Global Utils --- */
+    /* Anti-Gravity Card (Global Class) */
+    .anti-gravity-card {
+      background: white;
+      border-radius: 16px;
+      border: none;
+      box-shadow: var(--shadow-soft);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .anti-gravity-card:hover {
+      transform: translateY(-10px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    /* Section Title */
+    .section-title {
+      position: relative;
+      display: inline-block;
+      color: var(--primary-deep-blue);
+      font-weight: 700;
+    }
+
+    .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 4px;
+      background: var(--primary-deep-blue);
+      border-radius: 2px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'home' %}">
+        <i class="fa-solid fa-hospital-user me-2"></i>City Hospital
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav mx-auto">
+          <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'about_us' %}">About Us</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'our_doctors' %}">Doctors</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'our_departments' %}">Departments</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'contact_us' %}">Contact</a></li>
+        </ul>
+
+        <ul class="navbar-nav ms-auto align-items-center">
+          {% if user.is_authenticated %}
+
+          {% if user.is_superuser %}
+          <li class="nav-item">
+            <a class="nav-link text-warning fw-bold" href="{% url 'admin_dashboard' %}">
+              <i class="fa-solid fa-shield-halved"></i> Admin
+            </a>
+          </li>
+          {% endif %}
+
+          {% if user.doctor %}
+          <li class="nav-item">
+            <a class="nav-link text-info fw-bold" href="{% url 'doctor_dashboard' %}">
+              <i class="fa-solid fa-stethoscope"></i> Doctor Panel
+            </a>
+          </li>
+          {% endif %}
+
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle btn-login px-3 ms-2" href="#" role="button" data-bs-toggle="dropdown">
+              {{ user.username|title }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0">
+              <li><a class="dropdown-item" href="{% url 'profile' %}">My Profile</a></li>
+              <li>
+                <hr class="dropdown-divider">
+              </li>
+              <li>
+                <form action="{% url 'logout' %}" method="post">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item text-danger">Logout</button>
+                </form>
+              </li>
+            </ul>
+          </li>
+
+          {% else %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'login' %}">Log In</a>
+          </li>
+          <li class="nav-item">
+            <a class="btn btn-login ms-2" href="{% url 'signup' %}">Sign Up</a>
+          </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div style="padding-top: 76px;">
+    {% block content %}{% endblock %}
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="row">
+        <div class="col-md-4 mb-4">
+          <h5>City Hospital</h5>
+          <p class="small">Providing world-class healthcare with compassion and excellence. Your health is our priority.
+          </p>
+        </div>
+        <div class="col-md-2 mb-4">
+          <h5>Quick Links</h5>
+          <ul class="list-unstyled">
+            <li><a href="{% url 'about_us' %}">About Us</a></li>
+            <li><a href="{% url 'our_doctors' %}">Find a Doctor</a></li>
+            <li><a href="{% url 'contact_us' %}">Book Appointment</a></li>
+          </ul>
+        </div>
+        <div class="col-md-3 mb-4">
+          <h5>Contact</h5>
+          <ul class="list-unstyled small">
+            <li><i class="fa-solid fa-phone me-2"></i> +91 123 456 7890</li>
+            <li><i class="fa-solid fa-envelope me-2"></i> info@cityhospital.com</li>
+            <li><i class="fa-solid fa-location-dot me-2"></i> Kochi, Kerala, India</li>
+          </ul>
+        </div>
+        <div class="col-md-3 mb-4">
+          <h5>Emergency</h5>
+          <div class="bg-danger text-white p-3 rounded text-center">
+            <h4 class="mb-0 fw-bold"><i class="fa-solid fa-ambulance"></i> 108</h4>
+            <small>24/7 Ambulance Service</small>
+          </div>
+        </div>
+      </div>
+      <hr class="border-secondary">
+      <div class="text-center small">
+        &copy; 2026 City Hospital Management System. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- AOS JS -->
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      AOS.init({
+        duration: 800,
+        once: true,
+        offset: 100,
+        easing: 'ease-out-cubic'
+      });
+    });
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>

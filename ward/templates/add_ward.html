@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="col-md-6 mx-auto mt-5">
+    <div class="card p-4 shadow-sm">
+        <h2 class="text-center mb-4">Add New Ward</h2>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label fw-bold">{{ field.label }}</label>
+                {{ field }}
+            </div>
+            {% endfor %}
+
+            <div class="d-grid gap-2 mt-4">
+                <button type="submit" class="btn btn-primary btn-lg">Create Ward</button>
+            </div>
+        </form>
+
+        <div class="text-center mt-3">
+            <a href="{% url 'admin_dashboard' %}" class="text-decoration-none text-secondary">Cancel</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
